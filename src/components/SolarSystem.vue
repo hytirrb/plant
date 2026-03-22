@@ -331,7 +331,7 @@ function createOrbit(radius, index) {
 }
 
 // ========== 行星 ==========
-function createPlanet(data) {
+function createPlanet(data, index) {
   const group = new THREE.Group()
 
   const texture = generatePlanetTexture(data)
@@ -453,7 +453,7 @@ function createPlanet(data) {
   group.position.z = Math.sin(angle) * data.distanceFromSun
 
   scene.add(group)
-  const orbit = createOrbit(data.distanceFromSun)
+  const orbit = createOrbit(data.distanceFromSun, index)
 
   return { group, mesh, data, angle, orbit }
 }
@@ -578,8 +578,8 @@ function init() {
   createStarField()
   createSun()
 
-  PLANETS.forEach(data => {
-    planetObjects.push(createPlanet(data))
+  PLANETS.forEach((data, i) => {
+    planetObjects.push(createPlanet(data, i))
   })
 
   window.addEventListener('resize', onResize)
@@ -629,15 +629,17 @@ function onClick(event) {
     if (planet) {
       selectedPlanet.value = planet.data
       planetObjects.forEach(p => {
-        p.orbit.material.opacity = p === planet ? 0.6 : 0.15
-        p.orbit.material.color.set(p === planet ? 0x6699ff : 0x445577)
+        const selected = p === planet
+        p.orbit.mat.opacity = selected ? 0.5 : 0.15
+        p.orbit.mat.color.set(selected ? 0x6699ff : p.orbit.mat.userData.baseColor || 0x445577)
+        p.orbit.glowMat.opacity = selected ? 0.2 : 0.06
       })
     }
   } else {
     selectedPlanet.value = null
     planetObjects.forEach(p => {
-      p.orbit.material.opacity = 0.2
-      p.orbit.material.color.set(0x445577)
+      p.orbit.mat.opacity = 0.22
+      p.orbit.glowMat.opacity = 0.08
     })
   }
 }
